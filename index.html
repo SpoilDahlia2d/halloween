@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Halloween Obey Countdown 🎃</title>
+  <style>
+    :root{--bg:#0b0b12;--accent:#ff6b00;--muted:#a8a8b3}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 10% 10%, #111 0%, #07060a 40%), linear-gradient(180deg,#05030a 0%, #0b0b12 100%);color:#fff;overflow:hidden}
+    .scene{width:100%;max-width:980px;padding:32px;box-sizing:border-box;text-align:center;position:relative}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));border-radius:18px;padding:36px;box-shadow:0 10px 40px rgba(0,0,0,0.6);backdrop-filter: blur(6px)}
+    h1{font-size:clamp(28px,5vw,44px);margin:0 0 6px;letter-spacing:1px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+
+    .countdown{display:flex;gap:14px;justify-content:center;margin:18px 0}
+    .part{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));padding:12px 18px;border-radius:12px;min-width:88px}
+    .num{font-family:monospace;font-size:28px}
+    .label{font-size:12px;color:var(--muted);margin-top:6px}
+
+    .spooky{position:absolute;right:18px;bottom:18px;width:120px;height:120px;pointer-events:none}
+    .pumpkin{width:100%;height:100%;background:radial-gradient(circle at 40% 30%, #ffb24d, #ff6b00);border-radius:50%;filter:drop-shadow(0 8px 18px rgba(255,107,0,0.12));display:flex;align-items:center;justify-content:center}
+    .eyes{position:relative;width:60%;height:36%;display:flex;gap:6px}
+    .eye{width:30%;height:100%;background:#140606;clip-path:polygon(0 0,100% 0,70% 100%,30% 100%)}
+
+    .glow{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 40px rgba(255,107,0,0.12);filter:blur(10px)}
+
+    .message{margin-top:14px;color:var(--muted)}
+
+    .active .pumpkin{animation:float 3s ease-in-out infinite}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+
+    .bg-dust{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0.06}
+
+    .dominant-text{font-size:20px;color:#ff6b00;margin-top:20px;animation:fadeText 10s infinite alternate ease-in-out}
+    @keyframes fadeText{0%{opacity:0;transform:translateY(10px)}50%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-10px)}}
+
+    @media (max-width:520px){.countdown{gap:8px}.part{min-width:64px;padding:10px}.num{font-size:20px}}
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="card" id="card">
+      <h1>Obey the Halloween Command 🎃</h1>
+      <p class="lead">The countdown has begun... no escape.</p>
+
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="part"><div class="num" id="days">00</div><div class="label">Days</div></div>
+        <div class="part"><div class="num" id="hours">00</div><div class="label">Hours</div></div>
+        <div class="part"><div class="num" id="minutes">00</div><div class="label">Minutes</div></div>
+        <div class="part"><div class="num" id="seconds">00</div><div class="label">Seconds</div></div>
+      </div>
+
+      <div class="message" id="message">You’re under my spell until the clock hits midnight...</div>
+      <div class="dominant-text" id="dominantText">Obey every command.</div>
+
+    </div>
+
+    <div class="spooky" id="spooky" aria-hidden="true">
+      <div class="pumpkin"><div class="eyes"><div class="eye"></div><div class="eye"></div></div><div class="glow"></div></div>
+    </div>
+
+    <svg class="bg-dust" width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+      <g fill="white" opacity="0.8">
+        <circle cx="30" cy="40" r="1.8"/>
+        <circle cx="200" cy="80" r="1.2"/>
+        <circle cx="600" cy="150" r="2"/>
+        <circle cx="480" cy="320" r="1"/>
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    const targetDate = new Date('2025-10-31T00:00:00');
+
+    const countdownEl = document.getElementById('countdown');
+    const message = document.getElementById('message');
+    const dominantText = document.getElementById('dominantText');
+    const spooky = document.getElementById('spooky');
+
+    function pad(n){return String(n).padStart(2,'0')}
+
+    const phrases = [
+      "You're mine tonight.",
+      "Obey every command.",
+      "Kneel. Wait. Watch.",
+      "Let the night consume you.",
+      "Your resistance fades."
+    ];
+    let phraseIndex = 0;
+
+    function updateCountdown(){
+      const t = new Date();
+      const diff = targetDate - t;
+      if(diff <= 0){
+        clearInterval(timer);
+        countdownEl.style.display = 'none';
+        message.textContent = 'The ritual is complete.';
+        dominantText.textContent = 'You belong to the night.';
+        spooky.classList.add('active');
+        return;
+      }
+      const s = Math.floor(diff/1000)%60;
+      const m = Math.floor(diff/1000/60)%60;
+      const h = Math.floor(diff/1000/60/60)%24;
+      const d = Math.floor(diff/1000/60/60/24);
+      document.getElementById('days').textContent = pad(d);
+      document.getElementById('hours').textContent = pad(h);
+      document.getElementById('minutes').textContent = pad(m);
+      document.getElementById('seconds').textContent = pad(s);
+    }
+
+    function cyclePhrases(){
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      dominantText.textContent = phrases[phraseIndex];
+    }
+
+    const timer = setInterval(updateCountdown,1000);
+    setInterval(cyclePhrases,5000);
+    spooky.classList.add('active');
+  </script>
+</body>
+</html>
